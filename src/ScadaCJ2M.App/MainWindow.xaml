@@ -1,0 +1,389 @@
+<Window x:Class="ScadaCJ2M.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:ScadaCJ2M.App.ViewModels"
+        mc:Ignorable="d"
+        Title="SCADA CJ2M - Conveyor Weighing"
+        Height="760"
+        MinHeight="680"
+        Width="1240"
+        MinWidth="1080"
+        Background="#F3F5F7">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="Margin" Value="0,4,8,4" />
+        </Style>
+
+        <Style x:Key="PanelBorder" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#D7DEE7" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+
+        <DataTemplate DataType="{x:Type vm:OverviewPageViewModel}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Style="{StaticResource PanelBorder}" Margin="0,0,0,14">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+                            <Button Content="Toggle E-Stop" Command="{Binding ToggleEmergencyCommand}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock FontSize="14" Foreground="#586575" Text="Tin hieu tong" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding EmergencyAddress}" />
+                                <TextBlock Margin="12,0,0,0" FontWeight="SemiBold" Foreground="{Binding EmergencyBrush}" Text="{Binding EmergencyText}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <ItemsControl Grid.Row="1" ItemsSource="{Binding Conveyors}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource PanelBorder}" Margin="0,0,12,0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <StackPanel>
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Name}" />
+                                        <TextBlock Margin="0,5,0,0" Foreground="#586575" Text="{Binding RunAddress}" />
+                                    </StackPanel>
+
+                                    <Grid Grid.Row="1" Margin="0,28">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="26" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <Rectangle Grid.Row="1" RadiusX="5" RadiusY="5" Fill="{Binding StatusBrush}" />
+                                        <Ellipse Width="54" Height="54" Fill="{Binding StatusBrush}" Stroke="#1B2632" StrokeThickness="2" />
+                                        <Ellipse Grid.Row="2" Width="22" Height="22" Fill="#1B2632" VerticalAlignment="Top" />
+                                    </Grid>
+
+                                    <StackPanel Grid.Row="2">
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Foreground="{Binding StatusBrush}" Text="{Binding StatusText}" />
+                                        <TextBlock Margin="0,4,0,8" Foreground="#586575" Text="{Binding FaultAddress}" />
+                                        <WrapPanel>
+                                            <Button Content="Run/Stop" Command="{Binding ToggleRunCommand}" />
+                                            <Button Content="Fault" Command="{Binding ToggleFaultCommand}" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:MemoryTestPageViewModel}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Style="{StaticResource PanelBorder}" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.2*" />
+                            <ColumnDefinition Width="1.2*" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Margin="0,0,8,0" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Grid.Column="1" Margin="0,0,8,0" Text="{Binding NewAddress, UpdateSourceTrigger=PropertyChanged}" />
+                        <ComboBox Grid.Column="2" Margin="0,0,8,0" ItemsSource="{Binding DataTypes}" SelectedItem="{Binding SelectedDataType}" />
+                        <TextBox Grid.Column="3" Margin="0,0,8,0" Text="{Binding NewValue, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Grid.Column="4" Content="Add Cell" Command="{Binding AddCellCommand}" />
+                        <Button Grid.Column="5" Content="Read All" Command="{Binding ReadAllCommand}" />
+                    </Grid>
+                </Border>
+
+                <TextBlock Grid.Row="1" FontWeight="SemiBold" Text="{Binding Message}" />
+
+                <DataGrid Grid.Row="2"
+                          Margin="0,12,0,0"
+                          ItemsSource="{Binding Cells}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="1.5*" IsReadOnly="True" />
+                        <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="*" IsReadOnly="True" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding DataType}" Width="*" IsReadOnly="True" />
+                        <DataGridTextColumn Header="Write Value" Binding="{Binding ValueToWrite, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                        <DataGridTextColumn Header="Last Read" Binding="{Binding LastReadValue}" Width="*" IsReadOnly="True" />
+                        <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="1.3*" IsReadOnly="True" />
+                        <DataGridTemplateColumn Header="Action" Width="170">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Read" Command="{Binding ReadCommand}" />
+                                        <Button Content="Write" Command="{Binding WriteCommand}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:WeighingPageViewModel}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <WrapPanel>
+                    <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+                    <Button Content="Snapshot test" Command="{Binding TakeSnapshotCommand}" />
+                </WrapPanel>
+
+                <ItemsControl Grid.Row="1" ItemsSource="{Binding Scales}" Margin="0,10,0,14">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource PanelBorder}" Margin="0,0,12,0">
+                                <StackPanel>
+                                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Name}" />
+                                    <TextBlock Margin="0,10,0,0" Text="{Binding InstantWeight, StringFormat=Can tuc thoi: {0:N2}}" />
+                                    <TextBlock Text="{Binding TotalWeight, StringFormat=Tong khoi luong: {0:N2}}" />
+                                    <TextBlock Text="{Binding ShiftWeight, StringFormat=Khoi luong ca: {0:N2}}" />
+                                    <TextBlock Text="{Binding DayWeight, StringFormat=Khoi luong ngay: {0:N2}}" />
+                                    <TextBlock Margin="0,10,0,0" Foreground="#586575" Text="{Binding InstantAddress}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Grid.Row="2" Style="{StaticResource PanelBorder}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" FontWeight="SemiBold" Text="Snapshot da tao" />
+                        <ListBox Margin="0,10,0,0" ItemsSource="{Binding Snapshots}" />
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:AlarmPageViewModel}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Style="{StaticResource PanelBorder}" Margin="0,0,0,12" Background="#FFF4F2" BorderBrush="#E6A49B">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Test Alarm" Command="{Binding TriggerTestAlarmCommand}" />
+                            <Button Content="Clear Popup" Command="{Binding ClearPopupCommand}" />
+                        </StackPanel>
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="#A7362C" Text="{Binding PopupMessage}" />
+                    </DockPanel>
+                </Border>
+
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding Alarms}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Time" Binding="{Binding Time}" Width="1.2*" />
+                        <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="*" />
+                        <DataGridTextColumn Header="Device" Binding="{Binding Device}" Width="*" />
+                        <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="2*" />
+                        <DataGridTextColumn Header="State" Binding="{Binding State}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:EventHistoryPageViewModel}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Button Content="Add Test Event" Command="{Binding AddTestEventCommand}" HorizontalAlignment="Left" />
+                <DataGrid Grid.Row="1"
+                          Margin="0,12,0,0"
+                          ItemsSource="{Binding Events}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Time" Binding="{Binding Time}" Width="1.2*" />
+                        <DataGridTextColumn Header="User" Binding="{Binding User}" Width="*" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding EventType}" Width="*" />
+                        <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="2.5*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:ReportPageViewModel}">
+            <Border Style="{StaticResource PanelBorder}" MaxWidth="560" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="Bao cao Excel" />
+                    <TextBlock Margin="0,8,0,16" Foreground="#586575" Text="Template du kien: report_thang_nam.xlsx" />
+                    <TextBlock Text="Thang" />
+                    <TextBox Margin="0,4,0,10" Text="{Binding SelectedMonth, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="Nam" />
+                    <TextBox Margin="0,4,0,14" Text="{Binding SelectedYear, UpdateSourceTrigger=PropertyChanged}" />
+                    <WrapPanel>
+                        <Button Content="Export Excel test" Command="{Binding ExportCommand}" />
+                        <Button Content="Print test" Command="{Binding PrintCommand}" />
+                    </WrapPanel>
+                    <TextBlock Margin="0,14,0,0" FontWeight="SemiBold" Text="{Binding Message}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:SettingsPageViewModel}">
+            <Border Style="{StaticResource PanelBorder}" MaxWidth="620" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="260" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.ColumnSpan="2" FontSize="18" FontWeight="SemiBold" Text="FINS/TCP" />
+                    <TextBlock Grid.Row="1" Margin="0,14,0,0" VerticalAlignment="Center" Text="PLC IP" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Margin="0,14,0,0" Text="{Binding IpAddress, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="2" Margin="0,10,0,0" VerticalAlignment="Center" Text="Port" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Margin="0,10,0,0" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="3" Margin="0,10,0,0" VerticalAlignment="Center" Text="PC Source Node" />
+                    <TextBox Grid.Row="3" Grid.Column="1" Margin="0,10,0,0" Text="{Binding SourceNode, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="4" Margin="0,10,0,0" VerticalAlignment="Center" Text="PLC Destination Node" />
+                    <TextBox Grid.Row="4" Grid.Column="1" Margin="0,10,0,0" Text="{Binding DestinationNode, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Grid.Row="5" Margin="0,10,0,0" VerticalAlignment="Center" Text="Timeout ms" />
+                    <TextBox Grid.Row="5" Grid.Column="1" Margin="0,10,0,0" Text="{Binding TimeoutMilliseconds, UpdateSourceTrigger=PropertyChanged}" />
+                    <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Margin="0,16,0,0">
+                        <WrapPanel>
+                            <Button Content="Validate" Command="{Binding ValidateConfigCommand}" />
+                            <Button Content="Use Mock" Command="{Binding UseMockCommand}" />
+                            <Button Content="Connect FINS/TCP" Command="{Binding ConnectFinsCommand}" />
+                            <Button Content="Disconnect" Command="{Binding DisconnectCommand}" />
+                        </WrapPanel>
+                        <TextBlock Margin="0,10,0,0" FontWeight="SemiBold" Text="{Binding Message}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:LoginPageViewModel}">
+            <Border Style="{StaticResource PanelBorder}" MaxWidth="480" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="Dang nhap test" />
+                    <TextBlock Margin="0,14,0,0" Text="User" />
+                    <TextBox Margin="0,4,0,10" Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="Role" />
+                    <ComboBox Margin="0,4,0,14" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" />
+                    <WrapPanel>
+                        <Button Content="Login" Command="{Binding LoginCommand}" />
+                        <Button Content="Logout" Command="{Binding LogoutCommand}" />
+                    </WrapPanel>
+                    <TextBlock Margin="0,14,0,0" FontWeight="SemiBold" Text="{Binding Message}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="32" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Row="0" Grid.ColumnSpan="2" Background="#1B2632">
+            <DockPanel LastChildFill="True" Margin="18,0">
+                <TextBlock DockPanel.Dock="Left"
+                           VerticalAlignment="Center"
+                           Foreground="White"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Text="SCADA CJ2M" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Margin="0,0,18,0" Foreground="#DCE4EC" Text="{Binding PlcStatus}" />
+                    <TextBlock Margin="0,0,18,0" Foreground="#DCE4EC" Text="{Binding DatabaseStatus}" />
+                    <TextBlock Foreground="#DCE4EC" Text="{Binding CurrentUser}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="0" Background="#FFFFFF" BorderBrush="#D7DEE7" BorderThickness="0,0,1,0">
+            <ListBox ItemsSource="{Binding Pages}"
+                     SelectedItem="{Binding SelectedPage}"
+                     DisplayMemberPath="Title"
+                     BorderThickness="0"
+                     Padding="8"
+                     FontSize="15" />
+        </Border>
+
+        <Grid Grid.Row="1" Grid.Column="1" Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <TextBlock FontSize="26"
+                       FontWeight="SemiBold"
+                       Foreground="#17212B"
+                       Text="{Binding CurrentPage.Title}" />
+
+            <ContentControl Grid.Row="1" Margin="0,18,0,0" Content="{Binding CurrentPage}" />
+        </Grid>
+
+        <Border Grid.Row="2" Grid.ColumnSpan="2" Background="#E6EBF0">
+            <TextBlock Margin="18,0"
+                       VerticalAlignment="Center"
+                       Foreground="#415060"
+                       Text="MVP test UI - CIO0.00..CIO0.05 - W/H/D memory cells - FINS/TCP config 192.168.250.1" />
+        </Border>
+    </Grid>
+</Window>

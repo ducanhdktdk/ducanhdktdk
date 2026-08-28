@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ScadaCJ2M.App/ScadaCJ2M.App.csproj" />
+    <Project Path="src/ScadaCJ2M.Core/ScadaCJ2M.Core.csproj" />
+    <Project Path="src/ScadaCJ2M.Infrastructure/ScadaCJ2M.Infrastructure.csproj" />
+    <Project Path="src/ScadaCJ2M.Plc/ScadaCJ2M.Plc.csproj" />
+    <Project Path="src/ScadaCJ2M.Reporting/ScadaCJ2M.Reporting.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ScadaCJ2M.Core.Tests/ScadaCJ2M.Core.Tests.csproj" />
+    <Project Path="tests/ScadaCJ2M.Plc.Tests/ScadaCJ2M.Plc.Tests.csproj" />
+  </Folder>
+</Solution>
